@@ -1,0 +1,88 @@
+plugins {
+    id 'java'
+    id 'jacoco'
+}
+
+group = 'ru.netology'
+version = '1.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(11)
+    }
+}
+
+compileJava.options.encoding = "UTF-8"
+compileTestJava.options.encoding = "UTF-8"
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // JUnit 5 (Jupiter)
+    testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
+
+    // JUnit 4
+    testImplementation 'junit:junit:4.13.2'
+
+    // TestNG
+    testImplementation "org.testng:testng:7.8.0"
+}
+
+/*
+* Три отдельных задачи чтобы запускать тесты разными движками без конфликтов
+*/
+
+tasks.register('testJUnit5', Test) {
+    description = "Run JUnit 5 tests (Jupiter)"
+    group = "verification"
+
+    useJUnitPlatform()
+    // пусть тесты определяются по аннотациям, без include-фильтров
+
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
+
+    finalizedBy 'jacocoTestReport'
+}
+
+tasks.register('testJunit4', Test) {
+    description = "Run JUnit 4 tests"
+    group = "verification"
+
+    useJUnit()
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
+
+    finalizedBy 'jacocoTestReport'
+}
+
+tasks.register('testTestNG', Test) {
+    description = "Run TestNG tests"
+    group = "verification"
+
+    useTestNG()
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
+
+    finalizedBy 'jacocoTestReport'
+}
+
+/* Не изменяем стандартный test — оставим на JUnit Platform (опционально) */
+test {
+    useJUnitPlatform()
+}
+
+/* Jacoco */
+jacocoTestReport {
+    dependsOn tasks.withType(Test)
+    reports {
+        xml.required = true
+        csv.required = false
+        html.required = true
+    }
+}
